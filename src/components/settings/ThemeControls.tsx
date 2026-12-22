@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { IntensitySlider } from '@/components/settings/IntensitySlider';
 import { ColorSwatch } from '@/components/ui/ColorSwatch';
 import { AppText } from '@/components/ui/AppText';
 import { TextField } from '@/components/ui/TextField';
 import { useThemeStore } from '@/store/themeStore';
-import { isHexColor, normalizeHex } from '@/theme/color';
+import { DARK_BACKDROP_PRESETS } from '@/theme/backdrops';
+import { isDarkColor, isHexColor, normalizeHex } from '@/theme/color';
 import { useThemeTokens } from '@/theme/ThemeProvider';
 import { ACCENT_SWATCHES, BACKGROUND_SWATCHES, SURFACE_SWATCHES } from '@/theme/tokens';
 import type { ThemeMode } from '@/types';
@@ -22,10 +24,15 @@ export function ThemeControls() {
   const accent = useThemeStore((state) => state.accent);
   const background = useThemeStore((state) => state.background);
   const surface = useThemeStore((state) => state.surface);
+  const darkPreset = useThemeStore((state) => state.darkPreset);
+  const haloIntensity = useThemeStore((state) => state.haloIntensity);
   const setMode = useThemeStore((state) => state.setMode);
   const setAccent = useThemeStore((state) => state.setAccent);
   const setBackground = useThemeStore((state) => state.setBackground);
   const setSurface = useThemeStore((state) => state.setSurface);
+  const setDarkPreset = useThemeStore((state) => state.setDarkPreset);
+  const setHaloIntensity = useThemeStore((state) => state.setHaloIntensity);
+  const showAtmosphere = mode === 'dark' || (mode === 'custom' && isDarkColor(background));
 
   const [accentDraft, setAccentDraft] = useState(accent);
   const [backgroundDraft, setBackgroundDraft] = useState(background);
@@ -107,6 +114,40 @@ export function ThemeControls() {
           error={accentDraft.length > 0 && !isHexColor(normalizeHex(accentDraft) ?? '') ? 'Usá un hex de 6 dígitos.' : null}
         />
       </View>
+
+      {showAtmosphere ? (
+        <View style={styles.block}>
+          <AppText variant="caption" tone="muted">
+            Fondo oscuro
+          </AppText>
+          <View style={styles.presets}>
+            {DARK_BACKDROP_PRESETS.map((preset) => {
+              const selected = darkPreset === preset.id;
+              return (
+                <Pressable
+                  key={preset.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={preset.name}
+                  onPress={() => setDarkPreset(preset.id)}
+                  style={[
+                    styles.preset,
+                    {
+                      borderColor: selected ? theme.text : theme.line,
+                      backgroundColor: preset.base,
+                    },
+                  ]}
+                >
+                  <View style={[styles.presetHalo, { backgroundColor: preset.layers[1]?.color ?? preset.base }]} />
+                  <AppText variant="caption" style={{ color: '#F3F0E8' }}>
+                    {preset.name}
+                  </AppText>
+                </Pressable>
+              );
+            })}
+          </View>
+          <IntensitySlider value={haloIntensity} onChange={setHaloIntensity} />
+        </View>
+      ) : null}
 
       {mode === 'custom' ? (
         <>
@@ -197,5 +238,27 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
+  },
+  presets: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  preset: {
+    width: '47%',
+    minHeight: 72,
+    borderWidth: StyleSheet.hairlineWidth,
+    padding: 12,
+    justifyContent: 'flex-end',
+    overflow: 'hidden',
+  },
+  presetHalo: {
+    position: 'absolute',
+    width: 86,
+    height: 86,
+    borderRadius: 43,
+    top: -18,
+    right: -12,
+    opacity: 0.7,
   },
 });

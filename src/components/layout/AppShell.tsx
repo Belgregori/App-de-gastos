@@ -17,7 +17,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const name = useUserStore((state) => state.name);
 
   return (
-    <View style={[styles.root, { backgroundColor: theme.background, flexDirection: isDesktop ? 'row' : 'column' }]}>
+    <View style={[styles.root, { flexDirection: isDesktop ? 'row' : 'column' }]}>
       {isDesktop ? (
         <View
           style={[
@@ -50,7 +50,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             styles.bottom,
             {
               borderTopColor: theme.line,
-              backgroundColor: theme.background,
+              backgroundColor: 'transparent',
               paddingBottom: Math.max(insets.bottom, 8),
             },
           ]}

@@ -5,12 +5,13 @@ import {
 } from '@expo-google-fonts/ibm-plex-sans';
 import { Newsreader_400Regular, Newsreader_500Medium } from '@expo-google-fonts/newsreader';
 import { useFonts } from 'expo-font';
-import { Stack, useRouter, useSegments } from 'expo-router';
+import { DefaultTheme, Stack, ThemeProvider as NavigationThemeProvider, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { View } from 'react-native';
 
+import { AtmosphericBackdrop } from '@/components/AtmosphericBackdrop';
 import { useStoresHydrated } from '@/hooks/useStoresHydrated';
 import { useUserStore } from '@/store/userStore';
 import { isDarkColor } from '@/theme/color';
@@ -52,20 +53,37 @@ function RootNavigator() {
     return <View style={{ flex: 1, backgroundColor: theme.background }} />;
   }
 
+  const navigationTheme = {
+    ...DefaultTheme,
+    dark: isDarkColor(theme.background),
+    colors: {
+      ...DefaultTheme.colors,
+      primary: theme.accent,
+      background: 'transparent',
+      card: 'transparent',
+      text: theme.text,
+      border: theme.line,
+      notification: theme.accent,
+    },
+  };
+
   return (
-    <>
+    <View style={{ flex: 1, backgroundColor: theme.background }}>
+      <AtmosphericBackdrop />
       <StatusBar style={isDarkColor(theme.background) ? 'light' : 'dark'} />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: theme.background },
-          animation: 'fade',
-        }}
-      >
-        <Stack.Screen name="onboarding" />
-        <Stack.Screen name="(app)" />
-      </Stack>
-    </>
+      <NavigationThemeProvider value={navigationTheme}>
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: 'transparent' },
+            animation: 'fade',
+          }}
+        >
+          <Stack.Screen name="onboarding" />
+          <Stack.Screen name="(app)" />
+        </Stack>
+      </NavigationThemeProvider>
+    </View>
   );
 }
 

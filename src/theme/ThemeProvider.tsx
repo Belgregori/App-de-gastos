@@ -12,10 +12,12 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const accent = useThemeStore((state) => state.accent);
   const background = useThemeStore((state) => state.background);
   const surface = useThemeStore((state) => state.surface);
+  const darkPreset = useThemeStore((state) => state.darkPreset);
+  const haloIntensity = useThemeStore((state) => state.haloIntensity);
 
   const tokens = useMemo(
-    () => resolveTheme({ mode, accent, background, surface }),
-    [mode, accent, background, surface],
+    () => resolveTheme({ mode, accent, background, surface, darkPreset, haloIntensity }),
+    [mode, accent, background, surface, darkPreset, haloIntensity],
   );
 
   return <ThemeContext.Provider value={tokens}>{children}</ThemeContext.Provider>;

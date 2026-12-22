@@ -36,6 +36,21 @@ export function contrastText(hex: string): string {
   return isDarkColor(hex) ? '#F6F3EC' : '#141414';
 }
 
+export function contrastRatio(foreground: string, background: string): number {
+  const first = relativeLuminance(foreground);
+  const second = relativeLuminance(background);
+  const lighter = Math.max(first, second);
+  const darker = Math.min(first, second);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+export function ensureContrast(foreground: string, background: string, minimum = 4.5): string {
+  if (contrastRatio(foreground, background) >= minimum) {
+    return foreground;
+  }
+  return contrastText(background);
+}
+
 export function mixHex(base: string, overlay: string, amount: number): string {
   const from = normalizeHex(base);
   const to = normalizeHex(overlay);

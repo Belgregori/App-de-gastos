@@ -2,16 +2,12 @@ import { type ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { useThemeTokens } from '@/theme/ThemeProvider';
-
 interface ScreenProps {
   children: ReactNode;
   scroll?: boolean;
 }
 
 export function Screen({ children, scroll = true }: ScreenProps) {
-  const theme = useThemeTokens();
-
   const content = scroll ? (
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       {children}
@@ -21,7 +17,7 @@ export function Screen({ children, scroll = true }: ScreenProps) {
   );
 
   return (
-    <SafeAreaView style={[styles.safe, { backgroundColor: theme.background }]} edges={['top', 'left', 'right']}>
+    <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
       {content}
     </SafeAreaView>
   );
