@@ -48,7 +48,8 @@
           "faceIDPermission": "Libro usa Face ID para desbloquear tu libro de gastos."
         }
       ],
-      "expo-font"
+      "expo-font",
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true,

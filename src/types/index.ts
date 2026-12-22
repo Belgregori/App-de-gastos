@@ -1,5 +1,15 @@
-export type { Category, CategoryKind } from './category';
-export type { BalanceSummary, CurrencyCode, Movement, MovementType } from './expense';
+export type { Category, CategoryKind, Subcategory } from './category';
+export type {
+  BalanceSummary,
+  Budget,
+  CaptureDraft,
+  CurrencyCode,
+  Movement,
+  MovementSource,
+  MovementType,
+  ScheduleKind,
+  TagSpace,
+} from './expense';
 export type {
   BackdropLayer,
   BackdropTokens,

@@ -1,20 +1,30 @@
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { FileUp, Plus } from 'lucide-react-native';
 
 import { MovementList } from '@/components/home/MovementList';
 import { Amount } from '@/components/ui/Amount';
 import { AppText } from '@/components/ui/AppText';
 import { Divider } from '@/components/ui/Divider';
 import { Screen } from '@/components/ui/Screen';
-import { getBalanceSummary, getRecentMovements } from '@/data/mock';
+import { useLedgerStore } from '@/store/ledgerStore';
 import { useUserStore } from '@/store/userStore';
 import { useThemeTokens } from '@/theme/ThemeProvider';
 import { formatLongDate, greetingForHour } from '@/utils/format';
+import { movementsInPeriod, summarizePeriod } from '@/utils/insights';
+import { periodLabel } from '@/utils/period';
 
 export default function HomeScreen() {
-  const name = useUserStore((state) => state.name);
+  const router = useRouter();
   const theme = useThemeTokens();
-  const summary = getBalanceSummary();
-  const movements = getRecentMovements();
+  const name = useUserStore((state) => state.name);
+  const period = useLedgerStore((state) => state.period);
+  const movements = useLedgerStore((state) => state.movements);
+  const summary = summarizePeriod(movements, period);
+  const recent = movementsInPeriod(movements, period)
+    .slice()
+    .sort((a, b) => new Date(b.occurredAt).getTime() - new Date(a.occurredAt).getTime())
+    .slice(0, 6);
   const greeting = greetingForHour(new Date().getHours());
 
   return (
@@ -26,13 +36,37 @@ export default function HomeScreen() {
         <AppText variant="title">
           {greeting}, {name}
         </AppText>
+        <AppText variant="caption" tone="muted">
+          {periodLabel(period)}
+        </AppText>
+      </View>
+
+      <View style={styles.actions}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Cargar gasto"
+          onPress={() => router.push('/capture')}
+          style={[styles.action, { backgroundColor: theme.accent }]}
+        >
+          <Plus size={18} color={theme.accentText} strokeWidth={1.6} />
+          <AppText tone="inverse">Cargar gasto</AppText>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Cargar archivo"
+          onPress={() => router.push('/capture?mode=file')}
+          style={[styles.action, { borderColor: theme.line, borderWidth: StyleSheet.hairlineWidth }]}
+        >
+          <FileUp size={18} color={theme.text} strokeWidth={1.6} />
+          <AppText>Cargar archivo</AppText>
+        </Pressable>
       </View>
 
       <View style={styles.balance}>
         <AppText variant="label" tone="muted">
-          Balance del mes
+          Disponible del período
         </AppText>
-        <Amount value={summary.balance} size="display" />
+        <Amount value={summary.available} size="display" />
       </View>
 
       <View style={styles.totals}>
@@ -52,7 +86,7 @@ export default function HomeScreen() {
       </View>
 
       <Divider />
-      <MovementList movements={movements} />
+      <MovementList movements={recent} />
     </Screen>
   );
 }
@@ -60,6 +94,16 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   header: {
     gap: 8,
+  },
+  actions: {
+    gap: 10,
+  },
+  action: {
+    minHeight: 48,
+    paddingHorizontal: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
   },
   balance: {
     gap: 8,
@@ -75,6 +119,5 @@ const styles = StyleSheet.create({
   },
   rule: {
     width: StyleSheet.hairlineWidth,
-    backgroundColor: 'transparent',
   },
 });

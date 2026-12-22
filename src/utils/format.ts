@@ -5,6 +5,13 @@ const arsFormatter = new Intl.NumberFormat('es-AR', {
   maximumFractionDigits: 2,
 });
 
+const usdFormatter = new Intl.NumberFormat('es-AR', {
+  style: 'currency',
+  currency: 'USD',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
 const dateFormatter = new Intl.DateTimeFormat('es-AR', {
   day: '2-digit',
   month: 'short',
@@ -18,6 +25,10 @@ const longDateFormatter = new Intl.DateTimeFormat('es-AR', {
 
 export function formatARS(amount: number): string {
   return arsFormatter.format(amount);
+}
+
+export function formatUSD(amount: number): string {
+  return usdFormatter.format(amount);
 }
 
 export function formatMovementDate(isoDate: string): string {

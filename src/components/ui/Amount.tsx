@@ -1,16 +1,18 @@
 import { AppText } from './AppText';
-import { formatARS } from '@/utils/format';
-import type { MovementType } from '@/types';
+import { formatARS, formatUSD } from '@/utils/format';
+import type { CurrencyCode, MovementType } from '@/types';
 
 interface AmountProps {
   value: number;
   type?: MovementType | 'balance';
   size?: 'display' | 'title' | 'body';
+  currency?: CurrencyCode;
 }
 
-export function Amount({ value, type = 'balance', size = 'body' }: AmountProps) {
+export function Amount({ value, type = 'balance', size = 'body', currency = 'ARS' }: AmountProps) {
   const prefix = type === 'expense' ? '−' : type === 'income' ? '+' : '';
-  const formatted = type === 'balance' ? formatARS(value) : `${prefix}${formatARS(Math.abs(value))}`;
+  const formattedValue = currency === 'USD' ? formatUSD(Math.abs(value)) : formatARS(type === 'balance' ? value : Math.abs(value));
+  const formatted = type === 'balance' ? formattedValue : `${prefix}${formattedValue}`;
 
   return (
     <AppText
