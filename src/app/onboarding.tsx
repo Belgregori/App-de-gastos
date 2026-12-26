@@ -28,9 +28,6 @@ export default function OnboardingScreen() {
   return (
     <Screen safeTop>
       <View style={styles.hero}>
-        <AppText variant="label" tone="muted">
-          Libro
-        </AppText>
         <AppText variant="display">Un cuaderno claro para tus gastos.</AppText>
         <AppText tone="muted">
           Elegí cómo querés que te saludemos. Los colores se cambian después, en tu perfil.
