@@ -2,6 +2,7 @@ export type { Category, CategoryKind, Subcategory } from './category';
 export type {
   BalanceSummary,
   Budget,
+  CardAccount,
   CaptureDraft,
   CurrencyCode,
   Movement,

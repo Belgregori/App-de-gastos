@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { Download, PiggyBank, Settings, Tags } from 'lucide-react-native';
+import { CreditCard, Download, PiggyBank, Settings, Tags } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
@@ -7,6 +7,7 @@ import { Screen } from '@/components/ui/Screen';
 import { useThemeTokens } from '@/theme/ThemeProvider';
 
 const LINKS = [
+  { href: '/cards', label: 'Tarjetas', hint: 'Cierre, saldo a pagar y vencimientos', icon: CreditCard },
   { href: '/budgets', label: 'Presupuesto', hint: 'Topes y avisos', icon: PiggyBank },
   { href: '/organize', label: 'Organizar', hint: 'Categorías, espacios y dólar', icon: Tags },
   { href: '/export', label: 'Exportar', hint: 'Excel y PDF', icon: Download },

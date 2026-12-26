@@ -22,6 +22,7 @@ export default function MovementDetailScreen() {
   const movement = useLedgerStore((state) => state.movements.find((item) => item.id === params.id));
   const categories = useLedgerStore((state) => state.categories);
   const tags = useLedgerStore((state) => state.tags);
+  const cards = useLedgerStore((state) => state.cards);
   const currentPeriod = useLedgerStore((state) => state.period);
   const updateMovement = useLedgerStore((state) => state.updateMovement);
   const removeMovement = useLedgerStore((state) => state.removeMovement);
@@ -37,6 +38,7 @@ export default function MovementDetailScreen() {
   const [categoryId, setCategoryId] = useState(movement?.categoryId ?? '');
   const [subcategoryId, setSubcategoryId] = useState(movement?.subcategoryId ?? null);
   const [tagId, setTagId] = useState(movement?.tagIds[0] ?? '');
+  const [cardId, setCardId] = useState(movement?.cardId ?? '');
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -82,6 +84,7 @@ export default function MovementDetailScreen() {
       categoryId,
       subcategoryId,
       tagIds: tagId ? [tagId] : [],
+      cardId: type === 'expense' ? cardId || null : null,
     });
     setError(null);
     setSaved(true);
@@ -188,6 +191,17 @@ export default function MovementDetailScreen() {
           options={selectedCategory.subcategories.map((item) => ({ id: item.id, label: item.name }))}
           onChange={(id) => {
             setSubcategoryId(id);
+            setSaved(false);
+          }}
+        />
+      ) : null}
+      {type === 'expense' ? (
+        <ChoiceRow
+          label="Tarjeta"
+          value={cardId}
+          options={[{ id: '', label: 'Sin tarjeta' }, ...cards.map((card) => ({ id: card.id, label: card.name }))]}
+          onChange={(id) => {
+            setCardId(id);
             setSaved(false);
           }}
         />

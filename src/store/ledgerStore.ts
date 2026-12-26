@@ -2,8 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { DEFAULT_EXCHANGE_RATE, SEED_BUDGETS, SEED_CATEGORIES, SEED_MOVEMENTS, SEED_TAGS } from '@/data/seed';
-import type { Budget, CaptureDraft, Category, CurrencyCode, Movement, TagSpace } from '@/types';
+import { DEFAULT_EXCHANGE_RATE, SEED_BUDGETS, SEED_CARDS, SEED_CATEGORIES, SEED_MOVEMENTS, SEED_TAGS } from '@/data/seed';
+import type { Budget, CaptureDraft, CardAccount, Category, CurrencyCode, Movement, TagSpace } from '@/types';
 import { isoFromDateInput, todayDateInput } from '@/utils/dates';
 import { toArs } from '@/utils/money';
 import { createId, currentPeriod, shiftPeriod } from '@/utils/period';
@@ -16,6 +16,7 @@ interface LedgerState {
   categories: Category[];
   tags: TagSpace[];
   budgets: Budget[];
+  cards: CardAccount[];
   setHydrated: (hydrated: boolean) => void;
   setPeriod: (period: string) => void;
   setExchangeRateUsd: (rate: number) => void;
@@ -28,7 +29,17 @@ interface LedgerState {
   upsertTag: (tag: TagSpace) => void;
   removeTag: (id: string) => void;
   upsertBudget: (budget: Budget) => void;
+  upsertCard: (card: CardAccount) => void;
+  removeCard: (id: string) => void;
   importMovements: (movements: Movement[]) => void;
+  replaceLedger: (payload: {
+    movements: Movement[];
+    categories: Category[];
+    tags: TagSpace[];
+    budgets: Budget[];
+    cards: CardAccount[];
+    exchangeRateUsd: number;
+  }) => void;
 }
 
 function buildMovements(draft: CaptureDraft, rate: number): Movement[] {
@@ -65,8 +76,17 @@ function buildMovements(draft: CaptureDraft, rate: number): Movement[] {
       installmentTotal: draft.schedule === 'installment' ? count : null,
       tagIds: draft.tagIds,
       source: draft.source,
+      cardId: draft.cardId,
     };
   });
+}
+
+function normalizeMovement(movement: Movement): Movement {
+  return { ...movement, cardId: movement.cardId ?? null };
+}
+
+function normalizeBudget(budget: Budget): Budget {
+  return { ...budget, cardId: budget.cardId ?? null };
 }
 
 export const useLedgerStore = create<LedgerState>()(
@@ -79,6 +99,7 @@ export const useLedgerStore = create<LedgerState>()(
       categories: SEED_CATEGORIES,
       tags: SEED_TAGS,
       budgets: SEED_BUDGETS,
+      cards: SEED_CARDS,
       setHydrated: (hydrated) => set({ hydrated }),
       setPeriod: (period) => set({ period }),
       setExchangeRateUsd: (rate) => set({ exchangeRateUsd: rate }),
@@ -122,7 +143,27 @@ export const useLedgerStore = create<LedgerState>()(
           budgets: exists ? get().budgets.map((item) => (item.id === budget.id ? budget : item)) : [...get().budgets, budget],
         });
       },
-      importMovements: (movements) => set({ movements: [...movements, ...get().movements] }),
+      upsertCard: (card) => {
+        const exists = get().cards.some((item) => item.id === card.id);
+        set({
+          cards: exists ? get().cards.map((item) => (item.id === card.id ? card : item)) : [...get().cards, card],
+        });
+      },
+      removeCard: (id) =>
+        set({
+          cards: get().cards.filter((card) => card.id !== id),
+          movements: get().movements.map((movement) => (movement.cardId === id ? { ...movement, cardId: null } : movement)),
+        }),
+      importMovements: (movements) => set({ movements: [...movements.map(normalizeMovement), ...get().movements] }),
+      replaceLedger: (payload) =>
+        set({
+          movements: payload.movements.map(normalizeMovement),
+          categories: payload.categories,
+          tags: payload.tags,
+          budgets: payload.budgets.map(normalizeBudget),
+          cards: payload.cards,
+          exchangeRateUsd: payload.exchangeRateUsd,
+        }),
     }),
     {
       name: 'libro.ledger',
@@ -134,7 +175,18 @@ export const useLedgerStore = create<LedgerState>()(
         categories: state.categories,
         tags: state.tags,
         budgets: state.budgets,
+        cards: state.cards,
       }),
+      merge: (persisted, current) => {
+        const stored = (persisted ?? {}) as Partial<typeof current>;
+        return {
+          ...current,
+          ...stored,
+          movements: (stored.movements ?? current.movements).map(normalizeMovement),
+          budgets: (stored.budgets ?? current.budgets).map(normalizeBudget),
+          cards: stored.cards ?? current.cards,
+        };
+      },
       onRehydrateStorage: () => (state, error) => {
         if (error) {
           useLedgerStore.setState({ hydrated: true });
@@ -162,5 +214,6 @@ export function emptyDraft(period: string, type: CaptureDraft['type'] = 'expense
     tagIds: [],
     source: 'manual',
     occurredAt: todayDateInput(),
+    cardId: null,
   };
 }

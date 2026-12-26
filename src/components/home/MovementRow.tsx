@@ -13,6 +13,8 @@ export function MovementRow({ movement }: { movement: Movement }) {
   const theme = useThemeTokens();
   const router = useRouter();
   const categories = useLedgerStore((state) => state.categories);
+  const cards = useLedgerStore((state) => state.cards);
+  const card = cards.find((item) => item.id === movement.cardId);
   const category = categories.find((item) => item.id === movement.categoryId);
   const subcategory = category?.subcategories.find((item) => item.id === movement.subcategoryId);
   const Icon = movement.type === 'income' ? ArrowDownLeft : ArrowUpRight;
@@ -35,6 +37,7 @@ export function MovementRow({ movement }: { movement: Movement }) {
             {movement.installmentIndex && movement.installmentTotal
               ? ` · ${movement.installmentIndex}/${movement.installmentTotal}`
               : ''}
+            {card ? ` · ${card.name}` : ''}
           </AppText>
         </View>
       </View>

@@ -23,6 +23,7 @@ export default function CaptureScreen() {
   const period = useLedgerStore((state) => state.period);
   const categories = useLedgerStore((state) => state.categories);
   const tags = useLedgerStore((state) => state.tags);
+  const cards = useLedgerStore((state) => state.cards);
   const rate = useLedgerStore((state) => state.exchangeRateUsd);
   const addFromDraft = useLedgerStore((state) => state.addFromDraft);
   const importMovements = useLedgerStore((state) => state.importMovements);
@@ -188,6 +189,15 @@ export default function CaptureScreen() {
         <AppText variant="caption" tone="muted">
           Tipo de cambio actual: {rate} ARS por USD
         </AppText>
+      ) : null}
+
+      {draft.type === 'expense' ? (
+        <ChoiceRow
+          label="Tarjeta"
+          value={draft.cardId ?? ''}
+          options={[{ id: '', label: 'Sin tarjeta' }, ...cards.map((card) => ({ id: card.id, label: card.name }))]}
+          onChange={(cardId) => update({ cardId: cardId || null })}
+        />
       ) : null}
 
       <TextField label="Comercio" value={draft.merchant} onChangeText={(merchant) => update({ merchant })} />

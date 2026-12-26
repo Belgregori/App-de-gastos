@@ -25,6 +25,14 @@ export interface Movement {
   installmentTotal: number | null;
   tagIds: string[];
   source: MovementSource;
+  cardId: string | null;
+}
+
+export interface CardAccount {
+  id: string;
+  name: string;
+  closeDay: number;
+  dueDay: number;
 }
 
 export interface TagSpace {
@@ -38,6 +46,7 @@ export interface Budget {
   id: string;
   period: string;
   categoryId: string | null;
+  cardId: string | null;
   limitArs: number;
 }
 
@@ -64,4 +73,5 @@ export interface CaptureDraft {
   tagIds: string[];
   source: MovementSource;
   occurredAt: string;
+  cardId: string | null;
 }

@@ -82,7 +82,12 @@ export function budgetStatus(budgets: Budget[], movements: Movement[], period: s
     .filter((budget) => budget.period === period)
     .map((budget) => {
       const spent = movementsInPeriod(movements, period)
-        .filter((item) => item.type === 'expense' && (budget.categoryId ? item.categoryId === budget.categoryId : true))
+        .filter(
+          (item) =>
+            item.type === 'expense' &&
+            (budget.categoryId ? item.categoryId === budget.categoryId : true) &&
+            (budget.cardId ? item.cardId === budget.cardId : true),
+        )
         .reduce((sum, item) => sum + item.amountArs, 0);
       const ratio = budget.limitArs === 0 ? 0 : spent / budget.limitArs;
       return {

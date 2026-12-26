@@ -32,6 +32,7 @@ export default function BudgetsScreen() {
       id: createId('budget'),
       period,
       categoryId: categoryId || null,
+      cardId: null,
       limitArs: amount,
     });
     setLimit('');

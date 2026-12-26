@@ -134,6 +134,7 @@ export function parseExpenseCsv(content: string, categories: Category[], rate: n
         installmentTotal: null,
         tagIds: [],
         source: 'file',
+        cardId: null,
       } satisfies Movement,
     ];
   });

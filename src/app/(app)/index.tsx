@@ -11,6 +11,13 @@ import { useLedgerStore } from '@/store/ledgerStore';
 import { useUserStore } from '@/store/userStore';
 import { useThemeTokens } from '@/theme/ThemeProvider';
 import { formatLongDate, greetingForHour } from '@/utils/format';
+import {
+  cardStatementSummary,
+  daysUntil,
+  formatDueDate,
+  lastClosedStatementPeriod,
+  monthConsumption,
+} from '@/utils/cards';
 import { movementsInPeriod, summarizePeriod } from '@/utils/insights';
 import { periodLabel } from '@/utils/period';
 
@@ -20,7 +27,15 @@ export default function HomeScreen() {
   const name = useUserStore((state) => state.name);
   const period = useLedgerStore((state) => state.period);
   const movements = useLedgerStore((state) => state.movements);
+  const cards = useLedgerStore((state) => state.cards);
   const summary = summarizePeriod(movements, period);
+  const consumption = monthConsumption(movements, period);
+  const dueCards = cards.map((card) => {
+    const closed = cardStatementSummary(card, movements, lastClosedStatementPeriod(card));
+    return { ...closed, remaining: daysUntil(closed.dueDate) };
+  });
+  const amountDue = dueCards.reduce((total, item) => total + item.due, 0);
+  const dueAlerts = dueCards.filter((item) => item.due > 0 && item.remaining <= 5);
   const recent = movementsInPeriod(movements, period)
     .slice()
     .sort((a, b) => new Date(b.occurredAt).getTime() - new Date(a.occurredAt).getTime())
@@ -85,6 +100,34 @@ export default function HomeScreen() {
         </View>
       </View>
 
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Ver tarjetas y vencimientos"
+        onPress={() => router.push('/cards')}
+        style={styles.cards}
+      >
+        <View style={styles.totalItem}>
+          <AppText variant="caption" tone="muted">
+            Consumo del mes
+          </AppText>
+          <Amount value={consumption} type="expense" />
+        </View>
+        <View style={[styles.rule, { backgroundColor: theme.line }]} />
+        <View style={styles.totalItem}>
+          <AppText variant="caption" tone="muted">
+            Saldo a pagar al cierre
+          </AppText>
+          <Amount value={amountDue} type="expense" />
+        </View>
+      </Pressable>
+
+      {dueAlerts.map((item) => (
+        <AppText key={item.card.id} variant="caption" tone="danger">
+          {item.card.name}: vence el {formatDueDate(item.dueDate)}
+          {item.remaining < 0 ? ' · el pago está vencido' : item.remaining === 0 ? ' · vence hoy' : ` · en ${item.remaining} días`}
+        </AppText>
+      ))}
+
       <Divider />
       <MovementList movements={recent} />
     </Screen>
@@ -119,5 +162,10 @@ const styles = StyleSheet.create({
   },
   rule: {
     width: StyleSheet.hairlineWidth,
+  },
+  cards: {
+    flexDirection: 'row',
+    alignItems: 'stretch',
+    gap: 20,
   },
 });

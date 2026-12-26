@@ -1,4 +1,4 @@
-import type { Budget, Category, Movement, TagSpace } from '@/types';
+import type { Budget, CardAccount, Category, Movement, TagSpace } from '@/types';
 
 export const DEFAULT_EXCHANGE_RATE = 1450;
 
@@ -88,6 +88,7 @@ function movement(
     installmentTotal: null,
     tagIds: [],
     source: 'manual',
+    cardId: null,
     ...partial,
     currency,
     exchangeRate,
@@ -151,6 +152,7 @@ export const SEED_MOVEMENTS: Movement[] = [
     occurredAt: '2026-12-18T19:42:00.000-03:00',
     period: '2026-12',
     tagIds: ['tag-home'],
+    cardId: 'card-visa',
   }),
   movement({
     id: 'm4',
@@ -175,6 +177,7 @@ export const SEED_MOVEMENTS: Movement[] = [
     period: '2026-12',
     schedule: 'recurring',
     seriesId: 'series-netflix',
+    cardId: 'card-visa',
   }),
   movement({
     id: 'm6',
@@ -186,6 +189,7 @@ export const SEED_MOVEMENTS: Movement[] = [
     merchant: 'Martínez',
     occurredAt: '2026-12-21T17:10:00.000-03:00',
     period: '2026-12',
+    cardId: 'card-visa',
   }),
   movement({
     id: 'm7',
@@ -224,6 +228,10 @@ export const SEED_MOVEMENTS: Movement[] = [
 ];
 
 export const SEED_BUDGETS: Budget[] = [
-  { id: 'b-food', period: '2026-12', categoryId: 'food', limitArs: 180000 },
-  { id: 'b-month', period: '2026-12', categoryId: null, limitArs: 520000 },
+  { id: 'b-food', period: '2026-12', categoryId: 'food', cardId: null, limitArs: 180000 },
+  { id: 'b-month', period: '2026-12', categoryId: null, cardId: null, limitArs: 520000 },
+];
+
+export const SEED_CARDS: CardAccount[] = [
+  { id: 'card-visa', name: 'Visa', closeDay: 20, dueDay: 5 },
 ];
