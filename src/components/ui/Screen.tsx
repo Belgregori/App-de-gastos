@@ -5,9 +5,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 interface ScreenProps {
   children: ReactNode;
   scroll?: boolean;
+  safeTop?: boolean;
 }
 
-export function Screen({ children, scroll = true }: ScreenProps) {
+export function Screen({ children, scroll = true, safeTop = false }: ScreenProps) {
   const content = scroll ? (
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       {children}
@@ -17,7 +18,7 @@ export function Screen({ children, scroll = true }: ScreenProps) {
   );
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
+    <SafeAreaView style={styles.safe} edges={safeTop ? ['top', 'left', 'right'] : ['left', 'right']}>
       {content}
     </SafeAreaView>
   );

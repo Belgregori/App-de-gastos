@@ -8,6 +8,7 @@ import { layout } from '@/theme/tokens';
 import { useThemeTokens } from '@/theme/ThemeProvider';
 
 import { AppText } from '../ui/AppText';
+import { AppHeader } from './AppHeader';
 import { NavItems } from './NavItems';
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -41,6 +42,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       ) : null}
 
       <View style={styles.main}>
+        <AppHeader />
         <View style={[styles.content, { maxWidth: layout.contentMaxWidth }]}>{children}</View>
       </View>
 

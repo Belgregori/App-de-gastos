@@ -24,7 +24,7 @@ const DESKTOP_ITEMS = [
   ...MOBILE_ITEMS,
   { href: '/budgets', label: 'Presupuesto', icon: ChartColumn },
   { href: '/organize', label: 'Organizar', icon: List },
-  { href: '/settings', label: 'Perfil', icon: Settings },
+  { href: '/profile', label: 'Perfil', icon: Settings },
 ] as const;
 
 export function NavItems({ direction }: { direction: 'row' | 'column' }) {
@@ -36,7 +36,7 @@ export function NavItems({ direction }: { direction: 'row' | 'column' }) {
   return (
     <View style={[styles.list, direction === 'row' ? styles.row : styles.column]}>
       {items.map((item) => {
-        const active = pathname === item.href;
+        const active = pathname === item.href || (item.href === '/profile' && pathname.startsWith('/profile'));
         const Icon = item.icon;
         const color = active ? theme.accent : theme.muted;
 
