@@ -2,6 +2,8 @@ import { type ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BackButton } from './BackButton';
+
 interface ScreenProps {
   children: ReactNode;
   scroll?: boolean;
@@ -9,12 +11,18 @@ interface ScreenProps {
 }
 
 export function Screen({ children, scroll = true, safeTop = false }: ScreenProps) {
+  const body = (
+    <>
+      <BackButton />
+      {children}
+    </>
+  );
   const content = scroll ? (
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      {children}
+      {body}
     </ScrollView>
   ) : (
-    <View style={styles.content}>{children}</View>
+    <View style={styles.content}>{body}</View>
   );
 
   return (

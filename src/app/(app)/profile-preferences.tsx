@@ -1,6 +1,5 @@
-import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { ThemeControls } from '@/components/settings/ThemeControls';
 import { AppText } from '@/components/ui/AppText';
@@ -11,7 +10,6 @@ import { getBiometricCapability, type BiometricCapability } from '@/services/bio
 import { useThemeStore } from '@/store/themeStore';
 
 export default function ProfilePreferencesScreen() {
-  const router = useRouter();
   const resetTheme = useThemeStore((state) => state.resetTheme);
   const [biometrics, setBiometrics] = useState<BiometricCapability | null>(null);
 
@@ -21,11 +19,6 @@ export default function ProfilePreferencesScreen() {
 
   return (
     <Screen>
-      <Pressable accessibilityRole="button" accessibilityLabel="Volver al perfil" onPress={() => router.push('/profile')}>
-        <AppText variant="caption" tone="accent">
-          Volver al perfil
-        </AppText>
-      </Pressable>
       <View style={styles.header}>
         <AppText variant="label" tone="muted">
           Perfil

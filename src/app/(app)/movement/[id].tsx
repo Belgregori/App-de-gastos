@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { ChoiceRow } from '@/components/ui/ChoiceRow';
 import { Amount } from '@/components/ui/Amount';
@@ -52,7 +52,6 @@ export default function MovementDetailScreen() {
     return (
       <Screen>
         <AppText variant="title">No encontramos ese movimiento</AppText>
-        <Button label="Volver" variant="ghost" onPress={() => router.back()} />
       </Screen>
     );
   }
@@ -90,11 +89,6 @@ export default function MovementDetailScreen() {
 
   return (
     <Screen>
-      <Pressable accessibilityRole="button" accessibilityLabel="Volver" onPress={() => router.back()}>
-        <AppText variant="caption" tone="accent">
-          Volver
-        </AppText>
-      </Pressable>
       <View style={styles.header}>
         <AppText variant="label" tone="muted">
           {movement.type === 'income' ? 'Ingreso' : 'Gasto'}

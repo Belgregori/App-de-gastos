@@ -1,6 +1,5 @@
-import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { ChoiceRow } from '@/components/ui/ChoiceRow';
 import { AppText } from '@/components/ui/AppText';
@@ -21,7 +20,6 @@ const EMPLOYMENT: { id: EmploymentStatus; label: string }[] = [
 ];
 
 export default function ProfileDataScreen() {
-  const router = useRouter();
   const storedName = useUserStore((state) => state.name) ?? '';
   const storedCity = useUserStore((state) => state.city);
   const storedEmployment = useUserStore((state) => state.employment);
@@ -56,11 +54,6 @@ export default function ProfileDataScreen() {
 
   return (
     <Screen>
-      <Pressable accessibilityRole="button" accessibilityLabel="Volver al perfil" onPress={() => router.push('/profile')}>
-        <AppText variant="caption" tone="accent">
-          Volver al perfil
-        </AppText>
-      </Pressable>
       <View style={styles.header}>
         <AppText variant="label" tone="muted">
           Perfil
