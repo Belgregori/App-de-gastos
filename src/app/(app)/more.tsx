@@ -10,7 +10,7 @@ const LINKS = [
   { href: '/budgets', label: 'Presupuesto', hint: 'Topes y avisos', icon: PiggyBank },
   { href: '/organize', label: 'Organizar', hint: 'Categorías, espacios y dólar', icon: Tags },
   { href: '/export', label: 'Exportar', hint: 'Excel y PDF', icon: Download },
-  { href: '/settings', label: 'Perfil', hint: 'Nombre y colores', icon: Settings },
+  { href: '/profile', label: 'Perfil', hint: 'Foto, datos y preferencias', icon: Settings },
 ] as const;
 
 export default function MoreScreen() {

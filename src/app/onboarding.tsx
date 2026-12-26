@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 
-import { ThemeControls } from '@/components/settings/ThemeControls';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
 import { AppText } from '@/components/ui/AppText';
@@ -27,14 +26,14 @@ export default function OnboardingScreen() {
   };
 
   return (
-    <Screen>
+    <Screen safeTop>
       <View style={styles.hero}>
         <AppText variant="label" tone="muted">
           Libro
         </AppText>
         <AppText variant="display">Un cuaderno claro para tus gastos.</AppText>
         <AppText tone="muted">
-          Elegí cómo querés que te saludemos y el color con el que vas a leer tus números.
+          Elegí cómo querés que te saludemos. Los colores se cambian después, en tu perfil.
         </AppText>
       </View>
 
@@ -49,8 +48,6 @@ export default function OnboardingScreen() {
         autoCapitalize="words"
         error={error}
       />
-
-      <ThemeControls />
 
       <Button label="Entrar al resumen" onPress={submit} />
     </Screen>
