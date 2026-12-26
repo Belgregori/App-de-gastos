@@ -18,7 +18,7 @@ import {
   lastClosedStatementPeriod,
   monthConsumption,
 } from '@/utils/cards';
-import { movementsInPeriod, summarizePeriod } from '@/utils/insights';
+import { budgetStatus, movementsInPeriod, summarizePeriod } from '@/utils/insights';
 import { periodLabel } from '@/utils/period';
 
 export default function HomeScreen() {
@@ -28,6 +28,8 @@ export default function HomeScreen() {
   const period = useLedgerStore((state) => state.period);
   const movements = useLedgerStore((state) => state.movements);
   const cards = useLedgerStore((state) => state.cards);
+  const budgets = useLedgerStore((state) => state.budgets);
+  const categories = useLedgerStore((state) => state.categories);
   const summary = summarizePeriod(movements, period);
   const consumption = monthConsumption(movements, period);
   const dueCards = cards.map((card) => {
@@ -36,6 +38,7 @@ export default function HomeScreen() {
   });
   const amountDue = dueCards.reduce((total, item) => total + item.due, 0);
   const dueAlerts = dueCards.filter((item) => item.due > 0 && item.remaining <= 5);
+  const budgetAlerts = budgetStatus(budgets, movements, period).filter((item) => item.alert);
   const recent = movementsInPeriod(movements, period)
     .slice()
     .sort((a, b) => new Date(b.occurredAt).getTime() - new Date(a.occurredAt).getTime())
@@ -126,6 +129,22 @@ export default function HomeScreen() {
           {item.card.name}: vence el {formatDueDate(item.dueDate)}
           {item.remaining < 0 ? ' · el pago está vencido' : item.remaining === 0 ? ' · vence hoy' : ` · en ${item.remaining} días`}
         </AppText>
+      ))}
+      {budgetAlerts.map((item) => (
+        <Pressable
+          key={item.budget.id}
+          accessibilityRole="button"
+          accessibilityLabel="Ver presupuesto"
+          onPress={() => router.push('/budgets')}
+        >
+          <AppText variant="caption" tone={item.exceeded ? 'danger' : 'accent'}>
+            {item.budget.categoryId
+              ? categories.find((category) => category.id === item.budget.categoryId)?.name
+              : 'Tope mensual'}
+            {item.budget.cardId ? ` · ${cards.find((card) => card.id === item.budget.cardId)?.name}` : ''}
+            {item.exceeded ? ': ya superaste el tope.' : ': estás cerca del tope.'}
+          </AppText>
+        </Pressable>
       ))}
 
       <Divider />

@@ -18,8 +18,10 @@ export default function BudgetsScreen() {
   const movements = useLedgerStore((state) => state.movements);
   const categories = useLedgerStore((state) => state.categories);
   const budgets = useLedgerStore((state) => state.budgets);
+  const cards = useLedgerStore((state) => state.cards);
   const upsertBudget = useLedgerStore((state) => state.upsertBudget);
   const [categoryId, setCategoryId] = useState('');
+  const [cardId, setCardId] = useState('');
   const [limit, setLimit] = useState('');
   const statuses = budgetStatus(budgets, movements, period);
 
@@ -32,7 +34,7 @@ export default function BudgetsScreen() {
       id: createId('budget'),
       period,
       categoryId: categoryId || null,
-      cardId: null,
+      cardId: cardId || null,
       limitArs: amount,
     });
     setLimit('');
@@ -48,9 +50,14 @@ export default function BudgetsScreen() {
       {statuses.map((item) => (
         <View key={item.budget.id} style={styles.block}>
           <AppText>
-            {item.budget.categoryId
-              ? categories.find((category) => category.id === item.budget.categoryId)?.name
-              : 'Tope mensual'}
+            {[
+              item.budget.categoryId
+                ? categories.find((category) => category.id === item.budget.categoryId)?.name
+                : 'Tope mensual',
+              item.budget.cardId ? cards.find((card) => card.id === item.budget.cardId)?.name : null,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
           </AppText>
           <Amount value={item.spent} type="expense" />
           <AppText variant="caption" tone={item.exceeded ? 'danger' : item.alert ? 'accent' : 'muted'}>
@@ -67,6 +74,12 @@ export default function BudgetsScreen() {
         value={categoryId}
         options={[{ id: '', label: 'Todo el mes' }, ...categories.filter((item) => item.kind !== 'income').map((item) => ({ id: item.id, label: item.name }))]}
         onChange={setCategoryId}
+      />
+      <ChoiceRow
+        label="Tarjeta"
+        value={cardId}
+        options={[{ id: '', label: 'Todas' }, ...cards.map((card) => ({ id: card.id, label: card.name }))]}
+        onChange={setCardId}
       />
       <TextField label="Tope en ARS" value={limit} onChangeText={setLimit} keyboardType="decimal-pad" />
       <Button label="Guardar tope" onPress={save} />

@@ -230,6 +230,7 @@ export const SEED_MOVEMENTS: Movement[] = [
 export const SEED_BUDGETS: Budget[] = [
   { id: 'b-food', period: '2026-12', categoryId: 'food', cardId: null, limitArs: 180000 },
   { id: 'b-month', period: '2026-12', categoryId: null, cardId: null, limitArs: 520000 },
+  { id: 'b-visa', period: '2026-12', categoryId: null, cardId: 'card-visa', limitArs: 60000 },
 ];
 
 export const SEED_CARDS: CardAccount[] = [
