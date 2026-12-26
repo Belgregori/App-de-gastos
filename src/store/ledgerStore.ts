@@ -81,8 +81,11 @@ function buildMovements(draft: CaptureDraft, rate: number): Movement[] {
   });
 }
 
+const SEED_CARD_BY_MOVEMENT = new Map(SEED_MOVEMENTS.map((movement) => [movement.id, movement.cardId]));
+
 function normalizeMovement(movement: Movement): Movement {
-  return { ...movement, cardId: movement.cardId ?? null };
+  const cardId = movement.cardId ?? SEED_CARD_BY_MOVEMENT.get(movement.id) ?? null;
+  return { ...movement, cardId };
 }
 
 function normalizeBudget(budget: Budget): Budget {
