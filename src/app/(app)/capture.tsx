@@ -1,4 +1,4 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { Camera, FileUp, Mic, Receipt } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -8,7 +8,7 @@ import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
 import { TextField } from '@/components/ui/TextField';
-import { listenOnce, parseExpenseCsv, parseVoiceTranscript, pickExpenseFile, pickExpenseImage } from '@/services/capture';
+import { listenOnce, parseVoiceTranscript, pickExpenseImage } from '@/services/capture';
 import { emptyDraft, useLedgerStore } from '@/store/ledgerStore';
 import { useThemeTokens } from '@/theme/ThemeProvider';
 import type { CaptureDraft } from '@/types';
@@ -20,23 +20,19 @@ import { currentPeriod, installmentPeriods, nearbyPeriods, periodLabel } from '@
 export default function CaptureScreen() {
   const router = useRouter();
   const theme = useThemeTokens();
-  const params = useLocalSearchParams<{ mode?: string }>();
   const period = useLedgerStore((state) => state.period);
   const categories = useLedgerStore((state) => state.categories);
   const tags = useLedgerStore((state) => state.tags);
   const cards = useLedgerStore((state) => state.cards);
   const rate = useLedgerStore((state) => state.exchangeRateUsd);
   const addFromDraft = useLedgerStore((state) => state.addFromDraft);
-  const importMovements = useLedgerStore((state) => state.importMovements);
   const movements = useLedgerStore((state) => state.movements);
 
   const [draft, setDraft] = useState<CaptureDraft>(() => emptyDraft(period, 'expense'));
   const [error, setError] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [duplicateWarning, setDuplicateWarning] = useState<string | null>(null);
-  const [status, setStatus] = useState<string | null>(
-    params.mode === 'file' ? 'Elegí un CSV con columnas fecha, monto, tipo, categoria, nota, comercio, moneda.' : null,
-  );
+  const [status, setStatus] = useState<string | null>(null);
 
   const visibleCategories = useMemo(
     () => categories.filter((category) => category.kind === 'both' || category.kind === draft.type),
@@ -127,21 +123,7 @@ export default function CaptureScreen() {
   };
 
   const runFile = async () => {
-    try {
-      const content = await pickExpenseFile();
-      if (!content) {
-        return;
-      }
-      const imported = parseExpenseCsv(content, categories, rate);
-      if (imported.length === 0) {
-        setError('El archivo no tiene movimientos válidos.');
-        return;
-      }
-      importMovements(imported);
-      setStatus(`Se cargaron ${imported.length} movimientos.`);
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'No se pudo leer el archivo.');
-    }
+    router.push('/import');
   };
 
   return (

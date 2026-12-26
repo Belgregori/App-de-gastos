@@ -72,7 +72,7 @@ export default function HomeScreen() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Cargar archivo"
-          onPress={() => router.push('/capture?mode=file')}
+          onPress={() => router.push('/import')}
           style={[styles.action, { borderColor: theme.line, borderWidth: StyleSheet.hairlineWidth }]}
         >
           <FileUp size={18} color={theme.text} strokeWidth={1.6} />
