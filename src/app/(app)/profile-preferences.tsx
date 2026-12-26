@@ -6,16 +6,53 @@ import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { Divider } from '@/components/ui/Divider';
 import { Screen } from '@/components/ui/Screen';
+import { TextField } from '@/components/ui/TextField';
 import { getBiometricCapability, type BiometricCapability } from '@/services/biometrics';
+import { clearLockPin, hasLockPin, saveLockPin, verifyLockPin } from '@/services/lock';
+import { useLockStore } from '@/store/lockStore';
 import { useThemeStore } from '@/store/themeStore';
+import { useUserStore } from '@/store/userStore';
 
 export default function ProfilePreferencesScreen() {
   const resetTheme = useThemeStore((state) => state.resetTheme);
+  const lockEnabled = useUserStore((state) => state.lockEnabled);
+  const setLockEnabled = useUserStore((state) => state.setLockEnabled);
+  const setUnlocked = useLockStore((state) => state.setUnlocked);
   const [biometrics, setBiometrics] = useState<BiometricCapability | null>(null);
+  const [pin, setPin] = useState('');
+  const [status, setStatus] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     void getBiometricCapability().then(setBiometrics);
   }, []);
+
+  const enableLock = async () => {
+    try {
+      await saveLockPin(pin);
+      setLockEnabled(true);
+      setUnlocked(true);
+      setPin('');
+      setError(null);
+      setStatus('El bloqueo quedó activo. Al abrir Libro vas a necesitar huella o PIN.');
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'No se pudo guardar el PIN.');
+    }
+  };
+
+  const disableLock = async () => {
+    const pinReady = await hasLockPin();
+    if (pinReady && !(await verifyLockPin(pin))) {
+      setError('Ingresá el PIN actual para desactivar el bloqueo.');
+      return;
+    }
+    await clearLockPin();
+    setLockEnabled(false);
+    setUnlocked(true);
+    setPin('');
+    setError(null);
+    setStatus('El bloqueo quedó desactivado.');
+  };
 
   return (
     <Screen>
@@ -33,12 +70,32 @@ export default function ProfilePreferencesScreen() {
         <AppText variant="label" tone="muted">
           Seguridad
         </AppText>
-        <AppText>El desbloqueo biométrico queda preparado para una próxima fase.</AppText>
+        <AppText>
+          {lockEnabled
+            ? 'El bloqueo al abrir está activo.'
+            : 'Podés pedir huella o PIN cada vez que se abre Libro.'}
+        </AppText>
         <AppText variant="caption" tone="muted">
           {biometrics?.available
-            ? 'Este dispositivo puede usar huella o rostro.'
+            ? 'Este dispositivo puede usar huella o rostro. En la web se usa PIN.'
             : (biometrics?.reason ?? 'Revisando disponibilidad biométrica…')}
         </AppText>
+        <TextField label="PIN de 4 a 8 números" value={pin} onChangeText={setPin} keyboardType="number-pad" secureTextEntry />
+        {lockEnabled ? (
+          <Button label="Desactivar bloqueo" variant="ghost" onPress={() => void disableLock()} />
+        ) : (
+          <Button label="Activar bloqueo" onPress={() => void enableLock()} />
+        )}
+        {error ? (
+          <AppText variant="caption" tone="danger">
+            {error}
+          </AppText>
+        ) : null}
+        {status ? (
+          <AppText variant="caption" tone="muted">
+            {status}
+          </AppText>
+        ) : null}
       </View>
     </Screen>
   );

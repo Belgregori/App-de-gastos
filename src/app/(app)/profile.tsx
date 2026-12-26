@@ -14,7 +14,7 @@ import { sanitizeDisplayName, validateDisplayName } from '@/utils/validation';
 
 const LINKS = [
   { href: '/profile-data', label: 'Datos personales', hint: 'Nombre, ciudad y trabajo' },
-  { href: '/profile-preferences', label: 'Preferencias', hint: 'Colores y apariencia' },
+  { href: '/profile-preferences', label: 'Preferencias', hint: 'Colores, bloqueo y apariencia' },
 ] as const;
 
 export default function ProfileScreen() {

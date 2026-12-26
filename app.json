@@ -13,6 +13,7 @@
     },
     "android": {
       "package": "com.libro.gastos",
+      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#F6F3EC",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

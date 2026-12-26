@@ -72,6 +72,10 @@ export async function exportCsv(movements: Movement[], categories: Category[]) {
   await shareOrDownload('libro-movimientos.csv', buildCsv(movements, categories), 'text/csv');
 }
 
+export async function exportTextFile(filename: string, content: string, mime: string) {
+  await shareOrDownload(filename, content, mime);
+}
+
 export async function exportPdf(movements: Movement[], categories: Category[], period: string) {
   const html = buildPdfHtml(movements, categories, period);
   if (Platform.OS === 'web') {

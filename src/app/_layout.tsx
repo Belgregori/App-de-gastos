@@ -9,10 +9,12 @@ import { DefaultTheme, Stack, ThemeProvider as NavigationThemeProvider, useRoute
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { View } from 'react-native';
+import { AppState, View } from 'react-native';
 
 import { AtmosphericBackdrop } from '@/components/AtmosphericBackdrop';
+import { LockScreen } from '@/components/LockScreen';
 import { useStoresHydrated } from '@/hooks/useStoresHydrated';
+import { useLockStore } from '@/store/lockStore';
 import { useUserStore } from '@/store/userStore';
 import { isDarkColor } from '@/theme/color';
 import { ThemeProvider, useThemeTokens } from '@/theme/ThemeProvider';
@@ -25,6 +27,9 @@ function RootNavigator() {
   const theme = useThemeTokens();
   const hydrated = useStoresHydrated();
   const name = useUserStore((state) => state.name);
+  const lockEnabled = useUserStore((state) => state.lockEnabled);
+  const unlocked = useLockStore((state) => state.unlocked);
+  const setUnlocked = useLockStore((state) => state.setUnlocked);
   const segments = useSegments();
   const router = useRouter();
 
@@ -49,8 +54,33 @@ function RootNavigator() {
     }
   }, [hydrated]);
 
+  useEffect(() => {
+    if (!lockEnabled) {
+      setUnlocked(true);
+    }
+  }, [lockEnabled, setUnlocked]);
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (status) => {
+      if (lockEnabled && status !== 'active') {
+        setUnlocked(false);
+      }
+    });
+    return () => subscription.remove();
+  }, [lockEnabled, setUnlocked]);
+
   if (!hydrated) {
     return <View style={{ flex: 1, backgroundColor: theme.background }} />;
+  }
+
+  if (lockEnabled && !unlocked) {
+    return (
+      <View style={{ flex: 1, backgroundColor: theme.background }}>
+        <AtmosphericBackdrop />
+        <StatusBar style={isDarkColor(theme.background) ? 'light' : 'dark'} />
+        <LockScreen />
+      </View>
+    );
   }
 
   const navigationTheme = {

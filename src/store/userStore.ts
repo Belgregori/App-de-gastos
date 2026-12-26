@@ -28,12 +28,14 @@ interface UserState {
   city: string;
   employment: EmploymentStatus | null;
   occupation: string;
+  lockEnabled: boolean;
   hydrated: boolean;
   setName: (name: string) => void;
   setPhotoUri: (photoUri: string | null) => void;
   setCity: (city: string) => void;
   setEmployment: (employment: EmploymentStatus | null) => void;
   setOccupation: (occupation: string) => void;
+  setLockEnabled: (lockEnabled: boolean) => void;
   setHydrated: (hydrated: boolean) => void;
 }
 
@@ -45,12 +47,14 @@ export const useUserStore = create<UserState>()(
       city: '',
       employment: null,
       occupation: '',
+      lockEnabled: false,
       hydrated: false,
       setName: (name) => set({ name: sanitizeDisplayName(name) }),
       setPhotoUri: (photoUri) => set({ photoUri }),
       setCity: (city) => set({ city: city.trim() }),
       setEmployment: (employment) => set({ employment }),
       setOccupation: (occupation) => set({ occupation: occupation.trim() }),
+      setLockEnabled: (lockEnabled) => set({ lockEnabled }),
       setHydrated: (hydrated) => set({ hydrated }),
     }),
     {
@@ -62,6 +66,7 @@ export const useUserStore = create<UserState>()(
         city: state.city,
         employment: state.employment,
         occupation: state.occupation,
+        lockEnabled: state.lockEnabled,
       }),
       merge: (persisted, current) => {
         const stored = (persisted ?? {}) as Partial<UserState>;
@@ -72,6 +77,7 @@ export const useUserStore = create<UserState>()(
           city: stored.city ?? '',
           employment: stored.employment ?? null,
           occupation: stored.occupation ?? '',
+          lockEnabled: stored.lockEnabled ?? false,
         };
       },
       onRehydrateStorage: () => (state, error) => {
