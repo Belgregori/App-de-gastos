@@ -12,8 +12,9 @@ import { listenOnce, parseExpenseCsv, parseVoiceTranscript, pickExpenseFile, pic
 import { emptyDraft, useLedgerStore } from '@/store/ledgerStore';
 import { useThemeTokens } from '@/theme/ThemeProvider';
 import type { CaptureDraft } from '@/types';
+import { formatPurchaseDate, parseDateInput } from '@/utils/dates';
 import { parseAmount } from '@/utils/money';
-import { periodLabel, shiftPeriod } from '@/utils/period';
+import { currentPeriod, installmentPeriods, nearbyPeriods, periodLabel } from '@/utils/period';
 
 export default function CaptureScreen() {
   const router = useRouter();
@@ -28,6 +29,7 @@ export default function CaptureScreen() {
 
   const [draft, setDraft] = useState<CaptureDraft>(() => emptyDraft(period, 'expense'));
   const [error, setError] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState(false);
   const [status, setStatus] = useState<string | null>(
     params.mode === 'file' ? 'Elegí un CSV con columnas fecha, monto, tipo, categoria, nota, comercio, moneda.' : null,
   );
@@ -37,21 +39,48 @@ export default function CaptureScreen() {
     [categories, draft.type],
   );
   const selectedCategory = categories.find((category) => category.id === draft.categoryId);
+  const monthOptions = nearbyPeriods(period, -1, 2).map((id) => ({ id, label: periodLabel(id) }));
+  const installmentStartOptions = nearbyPeriods(currentPeriod(), 0, 6).map((id) => ({ id, label: periodLabel(id) }));
+  const installmentMonths = installmentPeriods(draft.period, Math.max(1, draft.installments));
 
-  const update = (patch: Partial<CaptureDraft>) => setDraft((current) => ({ ...current, ...patch }));
+  const update = (patch: Partial<CaptureDraft>) => {
+    setDraft((current) => ({ ...current, ...patch }));
+    setConfirming(false);
+  };
 
-  const save = () => {
+  const validate = () => {
     const amount = parseAmount(draft.amount);
     if (!amount) {
       setError('Ingresá un monto válido.');
-      return;
+      return null;
+    }
+    if (!parseDateInput(draft.occurredAt)) {
+      setError('Usá una fecha válida, como 27/12/2026.');
+      return null;
     }
     if (!draft.categoryId) {
       setError('Cada movimiento necesita una categoría.');
-      return;
+      return null;
     }
+    return amount;
+  };
+
+  const persist = (amount: number) => {
     addFromDraft({ ...draft, amount: String(amount) });
     router.replace('/');
+  };
+
+  const save = () => {
+    const amount = validate();
+    if (!amount) {
+      return;
+    }
+    if (draft.schedule === 'installment' && !confirming) {
+      setError(null);
+      setConfirming(true);
+      return;
+    }
+    persist(amount);
   };
 
   const runVoice = async () => {
@@ -140,6 +169,12 @@ export default function CaptureScreen() {
       />
 
       <TextField label="Monto" value={draft.amount} onChangeText={(amount) => update({ amount })} keyboardType="decimal-pad" />
+      <TextField
+        label="Fecha"
+        value={draft.occurredAt}
+        onChangeText={(occurredAt) => update({ occurredAt })}
+        placeholder="27/12/2026"
+      />
       <ChoiceRow
         label="Moneda"
         value={draft.currency}
@@ -181,31 +216,40 @@ export default function CaptureScreen() {
           { id: 'recurring', label: 'Recurrente' },
           { id: 'installment', label: 'Cuotas' },
         ]}
-        onChange={(id) => update({ schedule: id as CaptureDraft['schedule'] })}
+        onChange={(id) =>
+          update({
+            schedule: id as CaptureDraft['schedule'],
+            period: id === 'installment' ? currentPeriod() : period,
+          })
+        }
       />
-      <ChoiceRow
-        label="Mes"
-        value={draft.period}
-        options={[
-          { id: shiftPeriod(period, -1), label: periodLabel(shiftPeriod(period, -1)) },
-          { id: period, label: periodLabel(period) },
-          { id: shiftPeriod(period, 1), label: periodLabel(shiftPeriod(period, 1)) },
-        ]}
-        onChange={(nextPeriod) => update({ period: nextPeriod })}
-      />
+      {draft.schedule === 'installment' ? (
+        <>
+          <TextField
+            label="Cantidad de cuotas"
+            value={String(draft.installments)}
+            onChangeText={(value) => update({ installments: Number(value) || 1 })}
+            keyboardType="number-pad"
+          />
+          <ChoiceRow
+            label="Empieza a cobrarse"
+            value={draft.period}
+            options={installmentStartOptions}
+            onChange={(nextPeriod) => update({ period: nextPeriod })}
+          />
+          <AppText variant="caption" tone="muted">
+            Si la tarjeta ya cortó, elegí el mes en que entra la primera cuota. Por ejemplo, una compra del 27 de
+            diciembre puede empezar recién en febrero.
+          </AppText>
+        </>
+      ) : (
+        <ChoiceRow label="Mes" value={draft.period} options={monthOptions} onChange={(nextPeriod) => update({ period: nextPeriod })} />
+      )}
       {draft.schedule === 'recurring' ? (
         <TextField
           label="Durante cuántos meses"
           value={String(draft.months)}
           onChangeText={(value) => update({ months: Number(value) || 1 })}
-          keyboardType="number-pad"
-        />
-      ) : null}
-      {draft.schedule === 'installment' ? (
-        <TextField
-          label="Cantidad de cuotas"
-          value={String(draft.installments)}
-          onChangeText={(value) => update({ installments: Number(value) || 1 })}
           keyboardType="number-pad"
         />
       ) : null}
@@ -216,6 +260,21 @@ export default function CaptureScreen() {
         options={[{ id: '', label: 'Ninguna' }, ...tags.map((tag) => ({ id: tag.id, label: tag.name }))]}
         onChange={(id) => update({ tagIds: id ? [id] : [] })}
       />
+
+      {confirming ? (
+        <View style={[styles.confirm, { borderColor: theme.line }]}>
+          <AppText variant="label" tone="muted">
+            Confirmar lapso
+          </AppText>
+          <AppText>
+            Lo comprás el {formatPurchaseDate(draft.occurredAt)}. Empezarías a pagarlo en {periodLabel(draft.period)}.
+          </AppText>
+          <AppText>
+            {Math.max(1, draft.installments)} cuotas: {installmentMonths.map((item) => periodLabel(item)).join(', ')}.
+          </AppText>
+          <AppText tone="muted">¿Es correcto esto?</AppText>
+        </View>
+      ) : null}
 
       {error ? (
         <AppText variant="caption" tone="danger">
@@ -228,7 +287,17 @@ export default function CaptureScreen() {
         </AppText>
       ) : null}
 
-      <Button label="Guardar movimiento" onPress={save} />
+      {confirming ? (
+        <View style={styles.confirmActions}>
+          <Button label="Sí, es correcto" onPress={save} />
+          <Button label="Revisar" variant="ghost" onPress={() => setConfirming(false)} />
+        </View>
+      ) : (
+        <Button
+          label={draft.schedule === 'installment' ? 'Confirmar lapso de tiempo' : 'Guardar movimiento'}
+          onPress={save}
+        />
+      )}
     </Screen>
   );
 }
@@ -249,5 +318,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+  },
+  confirm: {
+    gap: 10,
+    borderWidth: StyleSheet.hairlineWidth,
+    padding: 16,
+  },
+  confirmActions: {
+    gap: 10,
   },
 });

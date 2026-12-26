@@ -63,4 +63,5 @@ export interface CaptureDraft {
   installments: number;
   tagIds: string[];
   source: MovementSource;
+  occurredAt: string;
 }

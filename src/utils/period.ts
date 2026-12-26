@@ -23,6 +23,14 @@ export function daysLeftInPeriod(period: string, today: Date = new Date()): numb
   return Math.max(0, end.getDate() - today.getDate());
 }
 
+export function nearbyPeriods(base: string, from = -1, to = 6): string[] {
+  return Array.from({ length: to - from + 1 }, (_, index) => shiftPeriod(base, from + index));
+}
+
+export function installmentPeriods(start: string, count: number): string[] {
+  return Array.from({ length: Math.max(1, count) }, (_, index) => shiftPeriod(start, index));
+}
+
 export function createId(prefix: string): string {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 }

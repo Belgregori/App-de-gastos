@@ -1,3 +1,5 @@
+import { dateFromIso } from '@/utils/dates';
+
 const arsFormatter = new Intl.NumberFormat('es-AR', {
   style: 'currency',
   currency: 'ARS',
@@ -32,7 +34,7 @@ export function formatUSD(amount: number): string {
 }
 
 export function formatMovementDate(isoDate: string): string {
-  return dateFormatter.format(new Date(isoDate));
+  return dateFormatter.format(dateFromIso(isoDate));
 }
 
 export function formatLongDate(date: Date = new Date()): string {

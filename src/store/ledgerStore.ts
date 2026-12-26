@@ -4,6 +4,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { DEFAULT_EXCHANGE_RATE, SEED_BUDGETS, SEED_CATEGORIES, SEED_MOVEMENTS, SEED_TAGS } from '@/data/seed';
 import type { Budget, CaptureDraft, Category, CurrencyCode, Movement, TagSpace } from '@/types';
+import { isoFromDateInput, todayDateInput } from '@/utils/dates';
 import { toArs } from '@/utils/money';
 import { createId, currentPeriod, shiftPeriod } from '@/utils/period';
 
@@ -19,7 +20,9 @@ interface LedgerState {
   setPeriod: (period: string) => void;
   setExchangeRateUsd: (rate: number) => void;
   addFromDraft: (draft: CaptureDraft) => void;
+  updateMovement: (id: string, patch: Partial<Movement>) => void;
   removeMovement: (id: string) => void;
+  removeSeries: (seriesId: string) => void;
   upsertCategory: (category: Category) => void;
   removeCategory: (id: string) => void;
   upsertTag: (tag: TagSpace) => void;
@@ -29,33 +32,41 @@ interface LedgerState {
 }
 
 function buildMovements(draft: CaptureDraft, rate: number): Movement[] {
-  const amount = Number(draft.amount);
+  const total = Number(draft.amount);
   const exchangeRate = draft.currency === 'USD' ? rate : 1;
-  const amountArs = toArs(amount, draft.currency, exchangeRate);
   const seriesId = draft.schedule === 'month' ? null : createId('series');
   const count =
     draft.schedule === 'recurring' ? Math.max(1, draft.months) : draft.schedule === 'installment' ? Math.max(1, draft.installments) : 1;
+  const baseInstallment = draft.schedule === 'installment' ? Math.round((total / count) * 100) / 100 : total;
 
-  return Array.from({ length: count }, (_, index) => ({
-    id: createId('mov'),
-    amount,
-    currency: draft.currency,
-    exchangeRate,
-    amountArs,
-    type: draft.type,
-    categoryId: draft.categoryId,
-    subcategoryId: draft.subcategoryId,
-    note: draft.note.trim() || draft.merchant.trim() || 'Movimiento',
-    merchant: draft.merchant.trim(),
-    occurredAt: new Date().toISOString(),
-    period: shiftPeriod(draft.period, index),
-    schedule: draft.schedule,
-    seriesId,
-    installmentIndex: draft.schedule === 'installment' ? index + 1 : null,
-    installmentTotal: draft.schedule === 'installment' ? count : null,
-    tagIds: draft.tagIds,
-    source: draft.source,
-  }));
+  return Array.from({ length: count }, (_, index) => {
+    const amount =
+      draft.schedule === 'installment' && index === count - 1
+        ? Math.round((total - baseInstallment * (count - 1)) * 100) / 100
+        : baseInstallment;
+    const amountArs = toArs(amount, draft.currency, exchangeRate);
+
+    return {
+      id: createId('mov'),
+      amount,
+      currency: draft.currency,
+      exchangeRate,
+      amountArs,
+      type: draft.type,
+      categoryId: draft.categoryId,
+      subcategoryId: draft.subcategoryId,
+      note: draft.note.trim() || draft.merchant.trim() || 'Movimiento',
+      merchant: draft.merchant.trim(),
+      occurredAt: isoFromDateInput(draft.occurredAt) ?? new Date().toISOString(),
+      period: shiftPeriod(draft.period, index),
+      schedule: draft.schedule,
+      seriesId,
+      installmentIndex: draft.schedule === 'installment' ? index + 1 : null,
+      installmentTotal: draft.schedule === 'installment' ? count : null,
+      tagIds: draft.tagIds,
+      source: draft.source,
+    };
+  });
 }
 
 export const useLedgerStore = create<LedgerState>()(
@@ -72,7 +83,23 @@ export const useLedgerStore = create<LedgerState>()(
       setPeriod: (period) => set({ period }),
       setExchangeRateUsd: (rate) => set({ exchangeRateUsd: rate }),
       addFromDraft: (draft) => set({ movements: [...buildMovements(draft, get().exchangeRateUsd), ...get().movements] }),
+      updateMovement: (id, patch) =>
+        set({
+          movements: get().movements.map((movement) => {
+            if (movement.id !== id) {
+              return movement;
+            }
+            const next = { ...movement, ...patch };
+            const exchangeRate = next.currency === 'USD' ? next.exchangeRate || get().exchangeRateUsd : 1;
+            return {
+              ...next,
+              exchangeRate,
+              amountArs: toArs(next.amount, next.currency, exchangeRate),
+            };
+          }),
+        }),
       removeMovement: (id) => set({ movements: get().movements.filter((movement) => movement.id !== id) }),
+      removeSeries: (seriesId) => set({ movements: get().movements.filter((movement) => movement.seriesId !== seriesId) }),
       upsertCategory: (category) => {
         const exists = get().categories.some((item) => item.id === category.id);
         set({
@@ -134,5 +161,6 @@ export function emptyDraft(period: string, type: CaptureDraft['type'] = 'expense
     installments: 3,
     tagIds: [],
     source: 'manual',
+    occurredAt: todayDateInput(),
   };
 }
