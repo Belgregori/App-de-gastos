@@ -12,7 +12,8 @@ import { listenOnce, parseExpenseCsv, parseVoiceTranscript, pickExpenseFile, pic
 import { emptyDraft, useLedgerStore } from '@/store/ledgerStore';
 import { useThemeTokens } from '@/theme/ThemeProvider';
 import type { CaptureDraft } from '@/types';
-import { formatPurchaseDate, parseDateInput } from '@/utils/dates';
+import { formatPurchaseDate, isoFromDateInput, parseDateInput } from '@/utils/dates';
+import { findDuplicate } from '@/utils/duplicates';
 import { parseAmount } from '@/utils/money';
 import { currentPeriod, installmentPeriods, nearbyPeriods, periodLabel } from '@/utils/period';
 
@@ -27,10 +28,12 @@ export default function CaptureScreen() {
   const rate = useLedgerStore((state) => state.exchangeRateUsd);
   const addFromDraft = useLedgerStore((state) => state.addFromDraft);
   const importMovements = useLedgerStore((state) => state.importMovements);
+  const movements = useLedgerStore((state) => state.movements);
 
   const [draft, setDraft] = useState<CaptureDraft>(() => emptyDraft(period, 'expense'));
   const [error, setError] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
+  const [duplicateWarning, setDuplicateWarning] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(
     params.mode === 'file' ? 'Elegí un CSV con columnas fecha, monto, tipo, categoria, nota, comercio, moneda.' : null,
   );
@@ -47,6 +50,7 @@ export default function CaptureScreen() {
   const update = (patch: Partial<CaptureDraft>) => {
     setDraft((current) => ({ ...current, ...patch }));
     setConfirming(false);
+    setDuplicateWarning(null);
   };
 
   const validate = () => {
@@ -79,6 +83,20 @@ export default function CaptureScreen() {
     if (draft.schedule === 'installment' && !confirming) {
       setError(null);
       setConfirming(true);
+      return;
+    }
+    const occurredAt = isoFromDateInput(draft.occurredAt);
+    const duplicate = occurredAt
+      ? findDuplicate(movements, {
+          amountArs: draft.currency === 'USD' ? amount * rate : amount,
+          occurredAt,
+          merchant: draft.merchant,
+          note: draft.note,
+          type: draft.type,
+        })
+      : null;
+    if (duplicate && !duplicateWarning) {
+      setDuplicateWarning(`Ya hay un movimiento parecido: ${duplicate.note}. ¿Lo cargás igual?`);
       return;
     }
     persist(amount);
@@ -286,6 +304,11 @@ export default function CaptureScreen() {
         </View>
       ) : null}
 
+      {duplicateWarning ? (
+        <AppText variant="caption" tone="danger">
+          {duplicateWarning}
+        </AppText>
+      ) : null}
       {error ? (
         <AppText variant="caption" tone="danger">
           {error}
@@ -304,7 +327,13 @@ export default function CaptureScreen() {
         </View>
       ) : (
         <Button
-          label={draft.schedule === 'installment' ? 'Confirmar lapso de tiempo' : 'Guardar movimiento'}
+          label={
+            duplicateWarning
+              ? 'Guardar de todos modos'
+              : draft.schedule === 'installment'
+                ? 'Confirmar lapso de tiempo'
+                : 'Guardar movimiento'
+          }
           onPress={save}
         />
       )}
