@@ -23,10 +23,17 @@ export function BackButton() {
       accessibilityRole="button"
       accessibilityLabel="Volver a la pantalla anterior"
       onPress={goBack}
-      style={styles.button}
+      style={({ pressed }) => [
+        styles.button,
+        {
+          backgroundColor: theme.surface,
+          borderColor: theme.text,
+          opacity: pressed ? 0.72 : 1,
+        },
+      ]}
     >
-      <ChevronLeft size={18} color={theme.accent} strokeWidth={1.6} />
-      <AppText variant="caption" tone="accent">
+      <ChevronLeft size={20} color={theme.text} strokeWidth={1.8} />
+      <AppText variant="body" tone="text">
         Volver
       </AppText>
     </Pressable>
@@ -38,7 +45,10 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 2,
-    minHeight: 32,
+    gap: 4,
+    minHeight: 40,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderWidth: StyleSheet.hairlineWidth,
   },
 });
