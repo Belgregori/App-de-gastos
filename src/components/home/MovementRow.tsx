@@ -1,4 +1,5 @@
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { useRouter } from 'expo-router';
 import { ArrowDownLeft, ArrowUpRight } from 'lucide-react-native';
 
 import { Amount } from '@/components/ui/Amount';
@@ -10,13 +11,19 @@ import { formatMovementDate } from '@/utils/format';
 
 export function MovementRow({ movement }: { movement: Movement }) {
   const theme = useThemeTokens();
+  const router = useRouter();
   const categories = useLedgerStore((state) => state.categories);
   const category = categories.find((item) => item.id === movement.categoryId);
   const subcategory = category?.subcategories.find((item) => item.id === movement.subcategoryId);
   const Icon = movement.type === 'income' ? ArrowDownLeft : ArrowUpRight;
 
   return (
-    <View style={styles.row}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`Ver ${movement.note}`}
+      onPress={() => router.push({ pathname: '/movement/[id]', params: { id: movement.id } })}
+      style={styles.row}
+    >
       <View style={styles.meta}>
         <Icon size={16} color={category?.color ?? theme.muted} strokeWidth={1.5} />
         <View style={styles.copy}>
@@ -25,11 +32,14 @@ export function MovementRow({ movement }: { movement: Movement }) {
             {category?.name ?? 'Sin categoría'}
             {subcategory ? ` · ${subcategory.name}` : ''} · {formatMovementDate(movement.occurredAt)}
             {movement.currency === 'USD' ? ' · USD' : ''}
+            {movement.installmentIndex && movement.installmentTotal
+              ? ` · ${movement.installmentIndex}/${movement.installmentTotal}`
+              : ''}
           </AppText>
         </View>
       </View>
       <Amount value={movement.amountArs} type={movement.type} />
-    </View>
+    </Pressable>
   );
 }
 

@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
 
 import { PeriodSwitcher } from '@/components/PeriodSwitcher';
 import { MovementList } from '@/components/home/MovementList';
@@ -13,7 +12,6 @@ export default function MovementsScreen() {
   const period = useLedgerStore((state) => state.period);
   const movements = useLedgerStore((state) => state.movements);
   const tags = useLedgerStore((state) => state.tags);
-  const removeMovement = useLedgerStore((state) => state.removeMovement);
   const [tagId, setTagId] = useState('');
 
   const scoped = useMemo(() => {
@@ -36,15 +34,7 @@ export default function MovementsScreen() {
         onChange={setTagId}
       />
       <MovementList movements={scoped} />
-      {scoped[0] ? (
-        <Pressable onPress={() => removeMovement(scoped[0].id)}>
-          <AppText variant="caption" tone="muted">
-            Borrar el más reciente de esta vista
-          </AppText>
-        </Pressable>
-      ) : (
-        <AppText tone="muted">No hay movimientos en este filtro.</AppText>
-      )}
+      {scoped.length === 0 ? <AppText tone="muted">No hay movimientos en este filtro.</AppText> : null}
     </Screen>
   );
 }
