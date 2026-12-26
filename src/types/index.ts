@@ -18,4 +18,4 @@ export type {
   ThemePreferences,
   ThemeTokens,
 } from './theme';
-export type { UserPreferences, UserProfile } from './user';
+export type { EmploymentStatus, UserPreferences, UserProfile } from './user';
